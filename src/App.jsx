@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react"
+import { useState, useCallback , useEffect, useRef } from "react"
 
 function App() {
 
@@ -6,6 +6,9 @@ function App() {
   const [number, setNumber] = useState(false)
   const [character, setCharacter] = useState(false)
   const [password, setPassword] = useState("")
+
+  // useRef hook
+  const passwordRef = useRef(null)
 
   const passwordGenerator = useCallback(() => {
 
@@ -22,8 +25,17 @@ function App() {
 
     setPassword(pass)
 
-  }, [length, number, character])
+  }, [length, number, character,setPassword])
 
+const copyPassword = useCallback(() => {
+  passwordRef.current?.select();
+  passwordRef.current?.setSelectionRange(0,100)
+  window.navigator.clipboard.writeText(password)
+} ,[password])
+
+  useEffect(()=>{
+    passwordGenerator()
+  },[length,number,character,passwordGenerator])
   return (
     <div className="min-h-screen bg-black flex justify-center items-center">
 
@@ -39,8 +51,12 @@ function App() {
           readOnly
           placeholder="Password"
           className="w-full px-4 py-2 rounded-lg outline-none bg-white text-black"
+          ref={passwordRef}
         />
-        <button>copy</button>
+        <button
+        onClick={copyPassword}
+        >
+          copy</button>
 
       </div>
       <div>
